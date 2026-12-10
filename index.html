@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mi Gym — Entrenamientos</title>
+<style>
+:root{
+  --bg:#000000; --card:#141414; --card2:#1e1e1e; --line:#2a2a2a;
+  --text:#f5f5f5; --muted:#9a9a9a;
+  --coral:#ff5a4e; --red:#ff3b30; --blue:#2f5bff;
+  --green:#34c759;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom));}
+header{position:sticky; top:0; z-index:20; background:rgba(0,0,0,.92);
+  backdrop-filter:blur(8px); padding:14px 18px 10px; border-bottom:1px solid var(--line);
+  display:flex; align-items:center; justify-content:space-between;}
+header h1{font-size:26px; margin:0; letter-spacing:.3px;}
+header h1 span{color:var(--coral);}
+header .sub{font-size:14px; color:var(--muted); margin-top:2px;}
+.icon-btn{background:var(--card2); color:var(--text); border:1px solid var(--line);
+  width:46px; height:46px; border-radius:14px; font-size:22px; cursor:pointer;}
+main{padding:16px 16px 8px; max-width:640px; margin:0 auto;}
+.page{display:none;}
+.page.active{display:block; animation:fade .18s ease;}
+@keyframes fade{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+h2{font-size:22px; margin:6px 0 12px;}
+h3{font-size:18px; margin:18px 0 8px;}
+.card{background:var(--card); border:1px solid var(--line); border-radius:18px;
+  padding:16px; margin-bottom:14px;}
+.card.blue-accent{border-left:5px solid var(--blue);}
+.muted{color:var(--muted); font-size:15px; line-height:1.45;}
+.big{font-size:19px; line-height:1.4;}
+.badge{display:inline-block; font-size:13px; font-weight:700; padding:4px 10px;
+  border-radius:999px; background:#3a2b00; color:#ffd60a; vertical-align:middle;}
+.badge.blue{background:#12245e; color:#8fb0ff;}
+.badge.green{background:#0d2e17; color:#5ee08a;}
+.badge.red{background:#3d0d0d; color:#ff8a80;}
+button{font-family:inherit; cursor:pointer;}
+.btn{display:block; width:100%; padding:16px; font-size:18px; font-weight:700;
+  border:none; border-radius:16px; background:var(--coral); color:#fff; margin:8px 0;}
+.btn:active{transform:scale(.98); opacity:.9;}
+.btn.ghost{background:var(--card2); color:var(--text); border:1px solid var(--line);}
+.btn.blue{background:var(--blue);}
+.btn.small{width:auto; display:inline-block; padding:10px 16px; font-size:16px; margin:4px 4px 4px 0;}
+.btn.danger{background:#3d0d0d; color:#ff8a80; border:1px solid #5a1a1a;}
+input,select{width:100%; padding:14px; font-size:18px; border-radius:14px;
+  border:1px solid var(--line); background:var(--card2); color:var(--text); margin:6px 0;}
+label{font-size:15px; color:var(--muted); display:block; margin-top:10px;}
+.row{display:flex; gap:10px;}
+.row>*{flex:1;}
+.ex-row{display:flex; align-items:center; gap:12px; padding:14px 4px;
+  border-bottom:1px solid var(--line);}
+.ex-row:last-child{border-bottom:none;}
+.ex-check{width:34px; height:34px; min-width:34px; border-radius:50%;
+  border:2px solid var(--line); background:var(--card2); color:transparent;
+  font-size:20px; line-height:1; cursor:pointer;}
+.ex-check.done{background:var(--green); border-color:var(--green); color:#fff;}
+.ex-info{flex:1;}
+.ex-name{font-size:18px; font-weight:700;}
+.ex-meta{font-size:15px; color:var(--muted); margin-top:2px;}
+.ex-del{background:none; border:none; color:var(--muted); font-size:22px; padding:6px;}
+.ex-grupo{font-size:14px; font-weight:800; color:var(--coral); text-transform:uppercase; letter-spacing:1px; margin:14px 0 2px;}
+.cycle-pick{display:flex; gap:10px; margin:10px 0;}
+.cycle-btn{flex:1; padding:16px 0; font-size:19px; font-weight:800; border-radius:16px;
+  border:2px solid var(--line); background:var(--card2); color:var(--text);}
+.cycle-btn.on{border-color:var(--coral); background:#3d0d0d; color:#fff;}
+.timer-num{font-size:64px; font-weight:800; text-align:center; letter-spacing:1px; margin:6px 0;}
+.timer-num.done{color:var(--green);}
+.chip{display:inline-block; padding:10px 16px; margin:4px 4px 4px 0; font-size:16px;
+  font-weight:700; border-radius:999px; border:1px solid var(--line);
+  background:var(--card2); color:var(--text);}
+.chip.on{background:var(--coral); border-color:var(--coral); color:#fff;}
+.tabbar{position:fixed; left:0; right:0; bottom:0; z-index:30;
+  background:rgba(10,10,10,.96); border-top:1px solid var(--line);
+  display:flex; padding:8px 4px calc(8px + env(safe-area-inset-bottom));}
+.tabbar button{flex:1; background:none; border:none; color:var(--muted);
+  font-size:12px; font-weight:700; padding:6px 0 2px;}
+.tabbar button .ic{font-size:26px; display:block; margin-bottom:2px;}
+.tabbar button.on{color:var(--coral);}
+.sheet-wrap{position:fixed; inset:0; z-index:50; display:none;}
+.sheet-wrap.open{display:block;}
+.sheet-bg{position:absolute; inset:0; background:rgba(0,0,0,.65);}
+.sheet{position:absolute; left:0; right:0; bottom:0; background:#161616;
+  border-radius:24px 24px 0 0; padding:10px 18px calc(20px + env(safe-area-inset-bottom));
+  max-height:82vh; overflow-y:auto; border-top:1px solid var(--line);
+  animation:up .22s ease;}
+@keyframes up{from{transform:translateY(40px); opacity:.6;} to{transform:none; opacity:1;}}
+.sheet .grab{width:44px; height:5px; border-radius:99px; background:#444; margin:4px auto 14px;}
+.sheet h3{margin-top:0;}
+.toast{position:fixed; left:50%; bottom:110px; transform:translateX(-50%);
+  background:#222; border:1px solid var(--line); color:var(--text);
+  padding:12px 20px; border-radius:999px; font-size:16px; font-weight:700;
+  z-index:60; display:none; white-space:nowrap;}
+canvas{width:100%; height:180px; background:var(--card2); border-radius:14px;}
+.bar-row{display:flex; align-items:center; gap:10px; margin:8px 0; font-size:16px;}
+.bar-row .lbl{width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.bar-track{flex:1; height:16px; background:var(--card2); border-radius:99px; overflow:hidden;}
+.bar-fill{height:100%; background:var(--coral); border-radius:99px;}
+.bar-val{width:64px; text-align:right; font-weight:700;}
+.list-item{padding:12px 2px; border-bottom:1px solid var(--line); font-size:16px; line-height:1.45;}
+.list-item:last-child{border-bottom:none;}
+.list-item .meta{color:var(--muted); font-size:14px;}
+.week-pill{display:inline-block; padding:8px 14px; border-radius:999px; font-size:16px;
+  font-weight:800; background:var(--card2); border:1px solid var(--line);}
+.week-pill.ok{background:#0d2e17; border-color:#1d5c31; color:#5ee08a;}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Mi <span>Gym</span></h1>
+    <div class="sub" id="fechaHoy"></div>
+  </div>
+  <button class="icon-btn" onclick="openSheet('ajustes')" aria-label="Ajustes">⚙️</button>
+</header>
+
+<main>
+  <!-- ============ HOY ============ -->
+  <section class="page active" id="page-hoy">
+    <h2>Hoy toca</h2>
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div class="big" id="hoyTitulo" style="font-weight:800;"></div>
+        <span class="badge">Ciclo A → B → C</span>
+      </div>
+      <p class="muted" id="hoyDesc" style="margin:8px 0 0;"></p>
+      <p class="muted" style="margin:8px 0 0;">Siguiente entrenamiento: <b id="hoySiguiente" style="color:var(--text);"></b></p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Cambiar día del ciclo</h3>
+      <p class="muted" style="margin:0 0 6px;">Si te saltaste un día o quieres repetir uno, cámbialo aquí. La app recuerda en cuál vas.</p>
+      <div class="cycle-pick" id="cyclePick">
+        <button class="cycle-btn" data-day="A" onclick="setCycle('A')">Día A</button>
+        <button class="cycle-btn" data-day="B" onclick="setCycle('B')">Día B</button>
+        <button class="cycle-btn" data-day="C" onclick="setCycle('C')">Día C</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Ejercicios de hoy</h3>
+      <div id="hoyLista"></div>
+      <button class="btn" onclick="completarEntrenamiento()">✓ Completar entrenamiento</button>
+      <p class="muted" style="margin:6px 0 0;">Al completarlo, el ciclo avanza solo al siguiente día (A → B → C → A…).</p>
+    </div>
+
+    <div class="card blue-accent">
+      <h3 style="margin-top:0;">⏱ Descanso entre series</h3>
+      <div class="timer-num" id="timerNum">01:30</div>
+      <div>
+        <button class="chip" data-sec="60" onclick="setTimer(60,this)">60 s</button>
+        <button class="chip on" data-sec="90" onclick="setTimer(90,this)">90 s</button>
+        <button class="chip" data-sec="120" onclick="setTimer(120,this)">2 min</button>
+        <button class="chip" data-sec="180" onclick="setTimer(180,this)">3 min</button>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn" id="timerBtn" onclick="toggleTimer()">Iniciar</button>
+        <button class="btn ghost" onclick="resetTimer()">Reiniciar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RUTINAS ============ -->
+  <section class="page" id="page-rutinas">
+    <h2>Rutinas</h2>
+    <div class="card">
+      <p class="muted" style="margin:0;">Tu split es de <b style="color:var(--text);">3 días en rotación</b>: A → B → C → A… Entrenas 4 veces por semana, así que el 4º día es el que toque del ciclo, no un día fijo de la semana. Estas son tus rutinas reales, de tus notas de mayo-junio 2025. Las series y pesos que no venían anotados quedaron en blanco para que los completes.</p>
+    </div>
+    <div id="rutinasLista"></div>
+  </section>
+
+  <!-- ============ REGISTRO ============ -->
+  <section class="page" id="page-registro">
+    <h2>Registro</h2>
+    <div class="card">
+      <h3 style="margin-top:0;">Anotar serie</h3>
+      <label>Ejercicio</label>
+      <select id="regEjercicio"></select>
+      <div class="row">
+        <div><label>Series</label><input id="regSeries" type="number" min="1" value="4"></div>
+        <div><label>Repeticiones</label><input id="regReps" type="number" min="1" value="10"></div>
+        <div><label>Peso (kg)</label><input id="regPeso" type="number" min="0" step="0.5" placeholder="0"></div>
+      </div>
+      <label>Fecha</label>
+      <input id="regFecha" type="date">
+      <button class="btn" onclick="guardarRegistro()">Guardar registro</button>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Historial</h3>
+      <label>Filtrar por ejercicio</label>
+      <select id="histFiltro" onchange="renderHistorial()"></select>
+      <div id="historialLista"></div>
+    </div>
+  </section>
+
+  <!-- ============ PROGRESO ============ -->
+  <section class="page" id="page-progreso">
+    <h2>Progreso</h2>
+    <div class="card">
+      <h3 style="margin-top:0;">Peso corporal</h3>
+      <div class="row">
+        <div><label>Peso (kg)</label><input id="pesoKg" type="number" step="0.1" placeholder="80.0"></div>
+        <div><label>Fecha</label><input id="pesoFecha" type="date"></div>
+      </div>
+      <button class="btn" onclick="guardarPeso()">Guardar peso</button>
+      <canvas id="chartPeso" width="600" height="180"></canvas>
+      <p class="muted" id="pesoResumen" style="margin:8px 0 0;"></p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Medidas (cm)</h3>
+      <div class="row">
+        <div><label>Cintura</label><input id="medCintura" type="number" step="0.5" placeholder="85"></div>
+        <div><label>Pecho</label><input id="medPecho" type="number" step="0.5" placeholder="105"></div>
+        <div><label>Brazo</label><input id="medBrazo" type="number" step="0.5" placeholder="38"></div>
+      </div>
+      <button class="btn" onclick="guardarMedidas()">Guardar medidas</button>
+      <div id="medidasLista"></div>
+    </div>
+    <div class="card blue-accent">
+      <h3 style="margin-top:0;">Cargas máximas por ejercicio</h3>
+      <p class="muted" style="margin-top:0;">Peso máximo registrado por ejercicio (según tu Registro).</p>
+      <div id="topCargas"></div>
+    </div>
+  </section>
+
+  <!-- ============ CARDIO ============ -->
+  <section class="page" id="page-cardio">
+    <h2>Cardio</h2>
+    <div class="card">
+      <h3 style="margin-top:0;">Esta semana</h3>
+      <p class="big" style="margin:6px 0;"><span class="week-pill" id="cardioSemana">0 / 3 sesiones</span></p>
+      <p class="muted" style="margin:0;">Meta de ejemplo: 2–3 sesiones ligeras por semana, 20–30 min (caminadora con inclinación o bici).</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Registrar sesión</h3>
+      <label>Tipo</label>
+      <select id="cardioTipo">
+        <option>Caminadora con inclinación</option>
+        <option>Bici</option>
+        <option>Elíptica</option>
+        <option>Otro</option>
+      </select>
+      <div class="row">
+        <div><label>Minutos</label><input id="cardioMin" type="number" min="1" value="25"></div>
+        <div><label>Fecha</label><input id="cardioFecha" type="date"></div>
+      </div>
+      <button class="btn" onclick="guardarCardio()">Guardar sesión</button>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Historial de cardio</h3>
+      <div id="cardioLista"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button class="on" data-page="hoy" onclick="showPage('hoy',this)"><span class="ic">💪</span>Hoy</button>
+  <button data-page="rutinas" onclick="showPage('rutinas',this)"><span class="ic">📋</span>Rutinas</button>
+  <button data-page="registro" onclick="showPage('registro',this)"><span class="ic">✏️</span>Registro</button>
+  <button data-page="progreso" onclick="showPage('progreso',this)"><span class="ic">📈</span>Progreso</button>
+  <button data-page="cardio" onclick="showPage('cardio',this)"><span class="ic">❤️</span>Cardio</button>
+</nav>
+
+<!-- Bottom sheet -->
+<div class="sheet-wrap" id="sheetWrap">
+  <div class="sheet-bg" onclick="closeSheet()"></div>
+  <div class="sheet"><div class="grab"></div><div id="sheetContent"></div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATOS =================
+   Rutinas reales de Victor, de sus notas (mayo-junio 2025).
+   Registros, pesos, medidas y cardio son datos de ejemplo. */
+const KEY = 'gymAppV2'; // v2: rutinas reales (la v1 traía rutinas de ejemplo)
+const ORDER = ['A','B','C'];
+const NEXT = {A:'B', B:'C', C:'A'};
+
+function rutinasReales(){
+  return {
+    A:{ nombre:'Día A · Pecho / Espalda', ejemplo:false, ejercicios:[
+      {nombre:'Inclinado con barra', series:null, reps:'12', peso:0},
+      {nombre:'Plano con mancuerna', series:null, reps:'12', peso:0},
+      {nombre:'Extension de pecho', series:null, reps:'12', peso:0},
+      {nombre:'Peck deck', series:null, reps:'12', peso:0},
+      {nombre:'Jalón al pecho', series:null, reps:'', peso:0},
+      {nombre:'Remo sentado', series:null, reps:'', peso:0},
+      {nombre:'Jalón cerrado', series:null, reps:'', peso:0},
+      {nombre:'Biangular', series:null, reps:'', peso:0}
+    ]},
+    B:{ nombre:'Día B · Hombro / Bíceps / Tríceps', ejemplo:false, ejercicios:[
+      {nombre:'Laterales sentados', series:null, reps:'', peso:0, grupo:'Hombro'},
+      {nombre:'Press militar', series:null, reps:'', peso:0, grupo:'Hombro'},
+      {nombre:'Frontal', series:null, reps:'7x7 = 21', peso:0, grupo:'Hombro'},
+      {nombre:'Encogimientos', series:null, reps:'', peso:0, grupo:'Hombro'},
+      {nombre:'Barra z en scott', series:null, reps:'', peso:0, grupo:'Bíceps'},
+      {nombre:'Martillo sentado', series:null, reps:'', peso:0, grupo:'Bíceps'},
+      {nombre:'Predicador', series:null, reps:'1 x 1', peso:0, grupo:'Bíceps'},
+      {nombre:'Concentrado pesado', series:null, reps:'8', peso:0, grupo:'Bíceps'},
+      {nombre:'Máquina de fondos', series:null, reps:'', peso:0, grupo:'Tríceps'},
+      {nombre:'Copa a dos manos', series:null, reps:'', peso:0, grupo:'Tríceps'},
+      {nombre:'Patada', series:null, reps:'', peso:0, grupo:'Tríceps'},
+      {nombre:'Extension de tríceps con cuerda (polea)', series:null, reps:'', peso:0, grupo:'Tríceps'}
+    ]},
+    C:{ nombre:'Día C · Piernas', ejemplo:false, ejercicios:[
+      {nombre:'Femoral', series:null, reps:'', peso:0},
+      {nombre:'Extensiones', series:null, reps:'', peso:0},
+      {nombre:'Desplantes (25 lbs)', series:null, reps:'', peso:0}
+    ]}
+  };
+}
+function ejemploDatos(){
+  return {
+    ciclo:'A',
+    rutinas: rutinasReales(),
+    registros:[
+      {id:1, fecha:'2026-12-08', ejercicio:'Inclinado con barra', series:4, reps:12, peso:40},
+      {id:2, fecha:'2026-12-08', ejercicio:'Jalón al pecho', series:4, reps:10, peso:50},
+      {id:3, fecha:'2026-12-09', ejercicio:'Desplantes (25 lbs)', series:3, reps:12, peso:11.3}
+    ],
+    pesos:[
+      {fecha:'2026-12-01', kg:80.0},
+      {fecha:'2026-12-04', kg:79.7},
+      {fecha:'2026-12-08', kg:79.4}
+    ],
+    medidas:[
+      {fecha:'2026-12-01', cintura:85, pecho:105, brazo:38}
+    ],
+    cardio:[
+      {id:1, fecha:'2026-12-07', tipo:'Caminadora con inclinación', minutos:25},
+      {id:2, fecha:'2026-12-09', tipo:'Bici', minutos:30}
+    ],
+    sesiones:[]
+  };
+}
+
+let S;
+try{ S = JSON.parse(localStorage.getItem(KEY)) || ejemploDatos(); }
+catch(e){ S = ejemploDatos(); }
+if(!S.rutinas || !S.rutinas.A || !S.rutinas.B || !S.rutinas.C) S = ejemploDatos();
+if(!ORDER.includes(S.ciclo)) S.ciclo = 'A';
+let hoyHechos = new Set();
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+function hoyISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fmtFecha(iso){ if(!iso) return ''; const p=iso.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none', 2200); }
+function beep(){ try{ const ctx=new (window.AudioContext||window.webkitAudioContext)(); const o=ctx.createOscillator(); const g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.frequency.value=880; o.start(); g.gain.setValueAtTime(.2, ctx.currentTime); o.stop(ctx.currentTime+.5); }catch(e){} if(navigator.vibrate) navigator.vibrate([200,100,200]); }
+
+/* ================= NAVEGACIÓN ================= */
+function showPage(p, btn){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.tabbar button').forEach(b=>b.classList.remove('on'));
+  (btn || document.querySelector('.tabbar button[data-page="'+p+'"]')).classList.add('on');
+  if(p==='hoy') renderHoy();
+  if(p==='rutinas') renderRutinas();
+  if(p==='registro'){ fillEjercicios(); renderHistorial(); }
+  if(p==='progreso'){ renderProgreso(); }
+  if(p==='cardio'){ renderCardio(); }
+  window.scrollTo(0,0);
+}
+
+/* Arma el texto de series/reps/peso solo con lo anotado, sin inventar datos. */
+function metaEjercicio(e){
+  let s = '';
+  if(e.series && e.reps) s = e.series+' series × '+e.reps+' reps';
+  else if(e.series) s = e.series+' series';
+  else if(e.reps) s = e.reps+' reps';
+  if(e.peso) s += (s ? ' · ' : '') + e.peso+' kg';
+  return s || 'Series y peso por anotar';
+}
+
+/* ================= HOY (ciclo rotativo) ================= */
+function renderHoy(){
+  const r = S.rutinas[S.ciclo];
+  document.getElementById('hoyTitulo').textContent = r.nombre;
+  document.getElementById('hoyDesc').textContent = 'Rutina en rotación: el ciclo avanza A → B → C y vuelve a empezar. El 4º día de la semana es el que toque del ciclo.';
+  document.getElementById('hoySiguiente').textContent = S.rutinas[NEXT[S.ciclo]].nombre;
+  document.querySelectorAll('#cyclePick .cycle-btn').forEach(b=>b.classList.toggle('on', b.dataset.day===S.ciclo));
+  const lista = document.getElementById('hoyLista');
+  lista.innerHTML = '';
+  let lastGrupo = '';
+  r.ejercicios.forEach((e,i)=>{
+    if(e.grupo && e.grupo!==lastGrupo){
+      lastGrupo = e.grupo;
+      const gh = document.createElement('div'); gh.className='ex-grupo'; gh.textContent = lastGrupo;
+      lista.appendChild(gh);
+    }
+    const row = document.createElement('div'); row.className='ex-row';
+    const done = hoyHechos.has(i);
+    row.innerHTML = '<button class="ex-check'+(done?' done':'')+'" onclick="toggleHecho('+i+',this)">✓</button>'
+      + '<div class="ex-info"><div class="ex-name">'+e.nombre+'</div>'
+      + '<div class="ex-meta">'+metaEjercicio(e)+(r.ejemplo ? ' <span class="badge">Ejemplo</span>' : '')+'</div></div>';
+    lista.appendChild(row);
+  });
+  if(!r.ejercicios.length) lista.innerHTML = '<p class="muted">Sin ejercicios todavía. Agrega unos en Rutinas.</p>';
+}
+function toggleHecho(i, btn){
+  if(hoyHechos.has(i)){ hoyHechos.delete(i); btn.classList.remove('done'); }
+  else { hoyHechos.add(i); btn.classList.add('done'); }
+}
+function setCycle(d){
+  S.ciclo = d; hoyHechos = new Set(); save(); renderHoy();
+  toast('Ahora toca el Día ' + d);
+}
+function completarEntrenamiento(){
+  const r = S.rutinas[S.ciclo];
+  S.sesiones.push({fecha:hoyISO(), dia:S.ciclo, nombre:r.nombre});
+  const anterior = S.ciclo;
+  S.ciclo = NEXT[S.ciclo];
+  hoyHechos = new Set();
+  save(); renderHoy();
+  toast('¡Día '+anterior+' completado! Ahora toca el Día '+S.ciclo);
+}
+
+/* ================= TEMPORIZADOR DE DESCANSO ================= */
+let tTotal = 90, tLeft = 90, tId = null;
+function fmtSeg(s){ return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function paintTimer(){
+  const el = document.getElementById('timerNum');
+  el.textContent = fmtSeg(tLeft);
+  el.classList.toggle('done', tLeft===0);
+}
+function setTimer(sec, btn){
+  tTotal = sec; tLeft = sec; stopTimer();
+  document.querySelectorAll('#page-hoy .chip').forEach(c=>c.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  document.getElementById('timerBtn').textContent = 'Iniciar';
+  paintTimer();
+}
+function toggleTimer(){
+  if(tId){ stopTimer(); document.getElementById('timerBtn').textContent='Continuar'; return; }
+  if(tLeft===0){ tLeft = tTotal; }
+  document.getElementById('timerBtn').textContent = 'Pausa';
+  tId = setInterval(()=>{
+    tLeft--;
+    paintTimer();
+    if(tLeft<=0){ stopTimer(); document.getElementById('timerBtn').textContent='Iniciar'; beep(); toast('¡Descanso terminado!'); }
+  }, 1000);
+}
+function stopTimer(){ if(tId){ clearInterval(tId); tId=null; } }
+function resetTimer(){ stopTimer(); tLeft = tTotal; document.getElementById('timerBtn').textContent='Iniciar'; paintTimer(); }
+
+/* ================= RUTINAS ================= */
+function renderRutinas(){
+  const wrap = document.getElementById('rutinasLista');
+  wrap.innerHTML = '';
+  ORDER.forEach(d=>{
+    const r = S.rutinas[d];
+    const card = document.createElement('div'); card.className='card';
+    let h = '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">'
+      + '<h3 style="margin:0;">'+r.nombre+'</h3>'+(r.ejemplo ? '<span class="badge">Ejemplo</span>' : '')+'</div>';
+    let lastGrupo = '';
+    r.ejercicios.forEach((e,i)=>{
+      if(e.grupo && e.grupo!==lastGrupo){ lastGrupo = e.grupo; h += '<div class="ex-grupo">'+lastGrupo+'</div>'; }
+      h += '<div class="ex-row"><div class="ex-info"><div class="ex-name">'+e.nombre+'</div>'
+        + '<div class="ex-meta">'+metaEjercicio(e)+'</div></div>'
+        + '<button class="ex-del" onclick="quitarEjercicio(\''+d+'\','+i+')" aria-label="Quitar">✕</button></div>';
+    });
+    h += '<button class="btn ghost" onclick="openSheet(\'addEx\',\''+d+'\')">+ Agregar ejercicio</button>';
+    card.innerHTML = h;
+    wrap.appendChild(card);
+  });
+}
+function quitarEjercicio(d, i){
+  S.rutinas[d].ejercicios.splice(i,1); save(); renderRutinas(); renderHoy();
+  toast('Ejercicio eliminado');
+}
+function agregarEjercicio(d){
+  const n = document.getElementById('addNombre').value.trim();
+  const s = parseInt(document.getElementById('addSeries').value)||3;
+  const r = document.getElementById('addReps').value.trim()||'10';
+  const p = parseFloat(document.getElementById('addPeso').value)||0;
+  if(!n){ toast('Escribe el nombre del ejercicio'); return; }
+  S.rutinas[d].ejercicios.push({nombre:n, series:s, reps:r, peso:p});
+  save(); closeSheet(); renderRutinas(); renderHoy();
+  toast('Ejercicio agregado al Día '+d);
+}
+
+/* ================= REGISTRO ================= */
+function todosEjercicios(){
+  const set = new Set();
+  ORDER.forEach(d=>S.rutinas[d].ejercicios.forEach(e=>set.add(e.nombre)));
+  return [...set].sort();
+}
+function fillEjercicios(){
+  const sel = document.getElementById('regEjercicio');
+  const cur = sel.value;
+  sel.innerHTML = todosEjercicios().map(n=>'<option>'+n+'</option>').join('');
+  if(cur) sel.value = cur;
+  const f = document.getElementById('histFiltro');
+  const fc = f.value;
+  f.innerHTML = '<option value="">Todos</option>' + todosEjercicios().map(n=>'<option>'+n+'</option>').join('');
+  if(fc) f.value = fc;
+  document.getElementById('regFecha').value = hoyISO();
+}
+function guardarRegistro(){
+  const ej = document.getElementById('regEjercicio').value;
+  const s = parseInt(document.getElementById('regSeries').value)||0;
+  const r = parseInt(document.getElementById('regReps').value)||0;
+  const p = parseFloat(document.getElementById('regPeso').value)||0;
+  const f = document.getElementById('regFecha').value || hoyISO();
+  if(!ej || !s || !r){ toast('Completa ejercicio, series y reps'); return; }
+  S.registros.push({id:Date.now(), fecha:f, ejercicio:ej, series:s, reps:r, peso:p});
+  save(); renderHistorial(); toast('Registro guardado');
+}
+function renderHistorial(){
+  const f = document.getElementById('histFiltro').value;
+  const lista = document.getElementById('historialLista');
+  const items = S.registros.filter(x=>!f || x.ejercicio===f).slice().sort((a,b)=>b.fecha.localeCompare(a.fecha) || b.id-a.id);
+  if(!items.length){ lista.innerHTML = '<p class="muted">Aún no hay registros.</p>'; return; }
+  lista.innerHTML = items.slice(0,30).map(x=>
+    '<div class="list-item"><b>'+x.ejercicio+'</b> — '+x.series+' × '+x.reps+' · '+x.peso+' kg'
+    + '<div class="meta">'+fmtFecha(x.fecha)+'</div></div>'
+  ).join('');
+}
+
+/* ================= PROGRESO ================= */
+function guardarPeso(){
+  const kg = parseFloat(document.getElementById('pesoKg').value);
+  const f = document.getElementById('pesoFecha').value || hoyISO();
+  if(!kg){ toast('Escribe tu peso'); return; }
+  S.pesos.push({fecha:f, kg:kg});
+  S.pesos.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  save(); renderProgreso(); toast('Peso guardado');
+}
+function guardarMedidas(){
+  const c = parseFloat(document.getElementById('medCintura').value);
+  const p = parseFloat(document.getElementById('medPecho').value);
+  const b = parseFloat(document.getElementById('medBrazo').value);
+  if(!c && !p && !b){ toast('Escribe al menos una medida'); return; }
+  S.medidas.push({fecha:hoyISO(), cintura:c||null, pecho:p||null, brazo:b||null});
+  save(); renderProgreso(); toast('Medidas guardadas');
+}
+function renderProgreso(){
+  document.getElementById('pesoFecha').value = hoyISO();
+  const pts = S.pesos.slice().sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  const cv = document.getElementById('chartPeso');
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if(pts.length){
+    const min = Math.min(...pts.map(p=>p.kg)) - 1, max = Math.max(...pts.map(p=>p.kg)) + 1;
+    const X = i => 40 + i*( (cv.width-60) / Math.max(1, pts.length-1) );
+    const Y = v => 160 - ((v-min)/(max-min))*130;
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(40,20); ctx.lineTo(40,160); ctx.lineTo(cv.width-20,160); ctx.stroke();
+    ctx.strokeStyle = '#ff5a4e'; ctx.lineWidth = 4; ctx.lineJoin='round';
+    ctx.beginPath();
+    pts.forEach((p,i)=>{ i===0 ? ctx.moveTo(X(i),Y(p.kg)) : ctx.lineTo(X(i),Y(p.kg)); });
+    ctx.stroke();
+    ctx.fillStyle = '#2f5bff';
+    pts.forEach((p,i)=>{ ctx.beginPath(); ctx.arc(X(i),Y(p.kg),6,0,7); ctx.fill(); });
+    ctx.fillStyle = '#9a9a9a'; ctx.font = '16px sans-serif';
+    ctx.fillText(pts[0].kg.toFixed(1)+' kg', 44, 34);
+    ctx.fillText(pts[pts.length-1].kg.toFixed(1)+' kg', cv.width-110, 34);
+    const dif = pts[pts.length-1].kg - pts[0].kg;
+    document.getElementById('pesoResumen').textContent =
+      'Último registro: '+pts[pts.length-1].kg.toFixed(1)+' kg ('+fmtFecha(pts[pts.length-1].fecha)+') · Cambio total: '+(dif>0?'+':'')+dif.toFixed(1)+' kg';
+  } else {
+    document.getElementById('pesoResumen').textContent = 'Sin registros de peso todavía.';
+  }
+  const ml = document.getElementById('medidasLista');
+  const meds = S.medidas.slice().sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  ml.innerHTML = meds.length ? meds.slice(0,8).map(m=>
+    '<div class="list-item">Cintura '+(m.cintura??'—')+' · Pecho '+(m.pecho??'—')+' · Brazo '+(m.brazo??'—')+' cm<div class="meta">'+fmtFecha(m.fecha)+'</div></div>'
+  ).join('') : '<p class="muted">Sin medidas todavía.</p>';
+  const top = {};
+  S.registros.forEach(x=>{ if(!top[x.ejercicio] || x.peso > top[x.ejercicio]) top[x.ejercicio]=x.peso; });
+  const entries = Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxV = entries.length ? Math.max(...entries.map(e=>e[1])) : 1;
+  document.getElementById('topCargas').innerHTML = entries.length ? entries.map(([n,v])=>
+    '<div class="bar-row"><div class="lbl">'+n+'</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.max(4, v/maxV*100)+'%"></div></div><div class="bar-val">'+v+' kg</div></div>'
+  ).join('') : '<p class="muted">Anota registros para ver tus cargas máximas aquí.</p>';
+}
+
+/* ================= CARDIO ================= */
+function guardarCardio(){
+  const t = document.getElementById('cardioTipo').value;
+  const m = parseInt(document.getElementById('cardioMin').value)||0;
+  const f = document.getElementById('cardioFecha').value || hoyISO();
+  if(!m){ toast('Escribe los minutos'); return; }
+  S.cardio.push({id:Date.now(), fecha:f, tipo:t, minutos:m});
+  save(); renderCardio(); toast('Sesión de cardio guardada');
+}
+function inicioSemana(){
+  const d = new Date(); const dia = (d.getDay()+6)%7; // inicio de semana = 0
+  d.setDate(d.getDate()-dia); d.setHours(0,0,0,0);
+  return d;
+}
+function renderCardio(){
+  document.getElementById('cardioFecha').value = hoyISO();
+  const ini = inicioSemana();
+  const n = S.cardio.filter(c=>new Date(c.fecha+'T00:00:00') >= ini).length;
+  const pill = document.getElementById('cardioSemana');
+  pill.textContent = n + ' / 3 sesiones';
+  pill.classList.toggle('ok', n>=2);
+  const lista = document.getElementById('cardioLista');
+  const items = S.cardio.slice().sort((a,b)=>b.fecha.localeCompare(a.fecha) || b.id-a.id);
+  lista.innerHTML = items.length ? items.slice(0,20).map(c=>
+    '<div class="list-item"><b>'+c.tipo+'</b> — '+c.minutos+' min<div class="meta">'+fmtFecha(c.fecha)+'</div></div>'
+  ).join('') : '<p class="muted">Sin sesiones de cardio todavía.</p>';
+}
+
+/* ================= BOTTOM SHEETS ================= */
+function openSheet(kind, arg){
+  const c = document.getElementById('sheetContent');
+  if(kind==='addEx'){
+    c.innerHTML = '<h3>Agregar ejercicio al Día '+arg+'</h3>'
+      + '<label>Nombre del ejercicio</label><input id="addNombre" placeholder="Ej. Press con mancuernas">'
+      + '<div class="row"><div><label>Series</label><input id="addSeries" type="number" value="3"></div>'
+      + '<div><label>Reps</label><input id="addReps" value="10"></div>'
+      + '<div><label>Peso (kg)</label><input id="addPeso" type="number" step="0.5" placeholder="0"></div></div>'
+      + '<button class="btn" onclick="agregarEjercicio(\''+arg+'\')">Agregar</button>'
+      + '<button class="btn ghost" onclick="closeSheet()">Cancelar</button>';
+  }
+  if(kind==='ajustes'){
+    c.innerHTML = '<h3>Ajustes</h3>'
+      + '<p class="muted">Tus rutinas ya son las reales, de tus notas. Los registros, pesos, medidas y cardio que ves son datos de ejemplo para probar la app: bórralos cuando empieces a registrar lo tuyo.</p>'
+      + '<p class="muted">Ciclo actual: <b style="color:var(--text);">Día '+S.ciclo+'</b> · Sesiones completadas: <b style="color:var(--text);">'+S.sesiones.length+'</b></p>'
+      + '<button class="btn" onclick="restablecerEjemplos()">Restablecer datos de ejemplo</button>'
+      + '<button class="btn danger" onclick="borrarTodo()">Borrar TODOS los datos</button>'
+      + '<button class="btn ghost" onclick="closeSheet()">Cerrar</button>';
+  }
+  document.getElementById('sheetWrap').classList.add('open');
+}
+function closeSheet(){ document.getElementById('sheetWrap').classList.remove('open'); }
+function restablecerEjemplos(){
+  if(!confirm('¿Restablecer los datos de ejemplo? Se borran tus datos actuales.')) return;
+  S = ejemploDatos(); hoyHechos = new Set(); save(); closeSheet();
+  renderHoy(); renderRutinas(); toast('Ejemplos restablecidos');
+}
+function borrarTodo(){
+  if(!confirm('¿Borrar TODOS los datos (rutinas, registros, pesos, cardio)?')) return;
+  S = {ciclo:'A', rutinas:{A:{nombre:'Día A · Pecho / Espalda', ejemplo:false, ejercicios:[]}, B:{nombre:'Día B · Hombro / Bíceps / Tríceps', ejemplo:false, ejercicios:[]}, C:{nombre:'Día C · Piernas', ejemplo:false, ejercicios:[]}}, registros:[], pesos:[], medidas:[], cardio:[], sesiones:[]};
+  hoyHechos = new Set(); save(); closeSheet();
+  renderHoy(); renderRutinas(); toast('Datos borrados. Agrega tus ejercicios en Rutinas.');
+}
+
+/* ================= INICIO ================= */
+document.getElementById('fechaHoy').textContent =
+  new Date().toLocaleDateString('es-MX',{weekday:'long', day:'numeric', month:'long', year:'numeric'});
+paintTimer();
+renderHoy();
+</script>
+</body>
+</html>
