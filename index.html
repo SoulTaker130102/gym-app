@@ -126,7 +126,7 @@ canvas{width:100%; height:180px; background:var(--card2); border-radius:14px;}
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div class="big" id="hoyTitulo" style="font-weight:800;"></div>
-        <span class="badge">Ciclo A → B → C</span>
+        <span class="badge">Ciclo A → B → C → D</span>
       </div>
       <p class="muted" id="hoyDesc" style="margin:8px 0 0;"></p>
       <p class="muted" style="margin:8px 0 0;">Siguiente entrenamiento: <b id="hoySiguiente" style="color:var(--text);"></b></p>
@@ -139,6 +139,7 @@ canvas{width:100%; height:180px; background:var(--card2); border-radius:14px;}
         <button class="cycle-btn" data-day="A" onclick="setCycle('A')">Día A</button>
         <button class="cycle-btn" data-day="B" onclick="setCycle('B')">Día B</button>
         <button class="cycle-btn" data-day="C" onclick="setCycle('C')">Día C</button>
+        <button class="cycle-btn" data-day="D" onclick="setCycle('D')">Día D</button>
       </div>
     </div>
 
@@ -146,7 +147,7 @@ canvas{width:100%; height:180px; background:var(--card2); border-radius:14px;}
       <h3 style="margin-top:0;">Ejercicios de hoy</h3>
       <div id="hoyLista"></div>
       <button class="btn" onclick="completarEntrenamiento()">✓ Completar entrenamiento</button>
-      <p class="muted" style="margin:6px 0 0;">Al completarlo, el ciclo avanza solo al siguiente día (A → B → C → A…).</p>
+      <p class="muted" style="margin:6px 0 0;">Al completarlo, el ciclo avanza solo al siguiente día (A → B → C → D → A…).</p>
     </div>
 
     <div class="card blue-accent">
@@ -169,7 +170,7 @@ canvas{width:100%; height:180px; background:var(--card2); border-radius:14px;}
   <section class="page" id="page-rutinas">
     <h2>Rutinas</h2>
     <div class="card">
-      <p class="muted" style="margin:0;">Tu split es de <b style="color:var(--text);">3 días en rotación</b>: A → B → C → A… Entrenas 4 veces por semana, así que el 4º día es el que toque del ciclo, no un día fijo de la semana. Estas son tus rutinas reales, de tus notas de mayo-junio 2025. Las series y pesos que no venían anotados quedaron en blanco para que los completes.</p>
+      <p class="muted" style="margin:0;">Nueva rutina <b style="color:var(--text);">torso / pierna, 4 días</b>: A torso, B pierna, C torso, D pierna. Sugerido lunes, martes, jueves y viernes. Semana 1 de regreso: deja 3 repeticiones en reserva y no busques récords. Después trabaja dejando 1–2 en reserva; cuando llegues al tope de repeticiones en todas las series, sube el peso. Descansa 2–3 min en básicos y 60–90 s en accesorios.</p>
     </div>
     <div id="rutinasLista"></div>
   </section>
@@ -234,12 +235,14 @@ canvas{width:100%; height:180px; background:var(--card2); border-radius:14px;}
     <div class="card">
       <h3 style="margin-top:0;">Esta semana</h3>
       <p class="big" style="margin:6px 0;"><span class="week-pill" id="cardioSemana">0 / 3 sesiones</span></p>
-      <p class="muted" style="margin:0;">Meta de ejemplo: 2–3 sesiones ligeras por semana, 20–30 min (caminadora con inclinación o bici).</p>
+      <p class="muted" style="margin:0;">Escalera sin fin 20–30 min después de torso; en pierna, caminata tranquila. Caminata diaria en la tarde.</p>
     </div>
     <div class="card">
       <h3 style="margin-top:0;">Registrar sesión</h3>
       <label>Tipo</label>
       <select id="cardioTipo">
+        <option>Escalera sin fin</option>
+        <option>Caminata</option>
         <option>Caminadora con inclinación</option>
         <option>Bici</option>
         <option>Elíptica</option>
@@ -277,47 +280,37 @@ canvas{width:100%; height:180px; background:var(--card2); border-radius:14px;}
 /* ================= DATOS =================
    Rutinas reales de Victor, de sus notas (mayo-junio 2025).
    Registros, pesos, medidas y cardio son datos de ejemplo. */
-const KEY = 'gymAppV2'; // v2: rutinas reales (la v1 traía rutinas de ejemplo)
-const ORDER = ['A','B','C'];
-const NEXT = {A:'B', B:'C', C:'A'};
+const KEY = 'gymAppV3'; // v3: rutina torso/pierna 4 días; migra registros de v2
+const ORDER = ['A','B','C','D'];
+const NEXT = {A:'B', B:'C', C:'D', D:'A'};
 
-function rutinasReales(){
+function rutinasNuevas(){
+  const e=(nombre,series,reps,grupo)=>({nombre,series,reps,peso:0,grupo});
   return {
-    A:{ nombre:'Día A · Pecho / Espalda', ejemplo:false, ejercicios:[
-      {nombre:'Inclinado con barra', series:null, reps:'12', peso:0},
-      {nombre:'Plano con mancuerna', series:null, reps:'12', peso:0},
-      {nombre:'Extension de pecho', series:null, reps:'12', peso:0},
-      {nombre:'Peck deck', series:null, reps:'12', peso:0},
-      {nombre:'Jalón al pecho', series:null, reps:'', peso:0},
-      {nombre:'Remo sentado', series:null, reps:'', peso:0},
-      {nombre:'Jalón cerrado', series:null, reps:'', peso:0},
-      {nombre:'Biangular', series:null, reps:'', peso:0}
-    ]},
-    B:{ nombre:'Día B · Hombro / Bíceps / Tríceps', ejemplo:false, ejercicios:[
-      {nombre:'Laterales sentados', series:null, reps:'', peso:0, grupo:'Hombro'},
-      {nombre:'Press militar', series:null, reps:'', peso:0, grupo:'Hombro'},
-      {nombre:'Frontal', series:null, reps:'7x7 = 21', peso:0, grupo:'Hombro'},
-      {nombre:'Encogimientos', series:null, reps:'', peso:0, grupo:'Hombro'},
-      {nombre:'Barra z en scott', series:null, reps:'', peso:0, grupo:'Bíceps'},
-      {nombre:'Martillo sentado', series:null, reps:'', peso:0, grupo:'Bíceps'},
-      {nombre:'Predicador', series:null, reps:'1 x 1', peso:0, grupo:'Bíceps'},
-      {nombre:'Concentrado pesado', series:null, reps:'8', peso:0, grupo:'Bíceps'},
-      {nombre:'Máquina de fondos', series:null, reps:'', peso:0, grupo:'Tríceps'},
-      {nombre:'Copa a dos manos', series:null, reps:'', peso:0, grupo:'Tríceps'},
-      {nombre:'Patada', series:null, reps:'', peso:0, grupo:'Tríceps'},
-      {nombre:'Extension de tríceps con cuerda (polea)', series:null, reps:'', peso:0, grupo:'Tríceps'}
-    ]},
-    C:{ nombre:'Día C · Piernas', ejemplo:false, ejercicios:[
-      {nombre:'Femoral', series:null, reps:'', peso:0},
-      {nombre:'Extensiones', series:null, reps:'', peso:0},
-      {nombre:'Desplantes (25 lbs)', series:null, reps:'', peso:0}
-    ]}
+    A:{ nombre:'Día A · Torso 1', ejemplo:false, ejercicios:[
+      e('Press inclinado con mancuerna',3,'6–10','Pecho'), e('Jalón al pecho',3,'8–12','Espalda'),
+      e('Press plano en máquina o mancuerna',2,'8–12','Pecho'), e('Remo sentado',3,'8–12','Espalda'),
+      e('Elevaciones laterales',2,'12–20','Hombro'), e('Curl con barra Z',2,'8–12','Bíceps'),
+      e('Extensión de tríceps con cuerda',2,'10–15','Tríceps') ]},
+    B:{ nombre:'Día B · Pierna 1 · Cuádriceps', ejemplo:false, ejercicios:[
+      e('Prensa o sentadilla',3,'6–10','Pierna'), e('Desplantes',2,'10 por pierna','Pierna'),
+      e('Extensiones de cuádriceps',2,'12–15','Pierna'), e('Femoral acostado',2,'10–15','Pierna'),
+      e('Gemelo de pie',3,'10–15','Gemelo'), e('Plancha o crunch en polea',2,'12–20','Abdomen') ]},
+    C:{ nombre:'Día C · Torso 2', ejemplo:false, ejercicios:[
+      e('Press militar en máquina o mancuerna',3,'6–10','Hombro'), e('Remo biangular o pecho apoyado',3,'8–12','Espalda'),
+      e('Peck deck',2,'12–15','Pecho'), e('Jalón cerrado',2,'8–12','Espalda'),
+      e('Laterales en polea',2,'12–20','Hombro'), e('Curl martillo',2,'10–12','Bíceps'),
+      e('Fondos en máquina o copa',2,'8–12','Tríceps') ]},
+    D:{ nombre:'Día D · Pierna 2 · Glúteo/Femoral', ejemplo:false, ejercicios:[
+      e('Peso muerto rumano',3,'6–10','Pierna'), e('Hip thrust o prensa pies altos',2,'8–12','Glúteo'),
+      e('Femoral sentado',2,'10–15','Pierna'), e('Extensiones de cuádriceps',2,'12–15','Pierna'),
+      e('Gemelo sentado',3,'12–20','Gemelo'), e('Elevación de piernas o crunch',2,'12–20','Abdomen') ]}
   };
 }
 function ejemploDatos(){
   return {
     ciclo:'A',
-    rutinas: rutinasReales(),
+    rutinas: rutinasNuevas(),
     registros:[
       {id:1, fecha:'2026-12-08', ejercicio:'Inclinado con barra', series:4, reps:12, peso:40},
       {id:2, fecha:'2026-12-08', ejercicio:'Jalón al pecho', series:4, reps:10, peso:50},
@@ -340,9 +333,11 @@ function ejemploDatos(){
 }
 
 let S;
-try{ S = JSON.parse(localStorage.getItem(KEY)) || ejemploDatos(); }
-catch(e){ S = ejemploDatos(); }
-if(!S.rutinas || !S.rutinas.A || !S.rutinas.B || !S.rutinas.C) S = ejemploDatos();
+try{
+  S = JSON.parse(localStorage.getItem(KEY));
+  if(!S){ const old = JSON.parse(localStorage.getItem('gymAppV2')); S = old || ejemploDatos(); S.rutinas = rutinasNuevas(); S.ciclo = 'A'; }
+}catch(e){ S = ejemploDatos(); }
+if(!S.rutinas || !S.rutinas.A || !S.rutinas.B || !S.rutinas.C || !S.rutinas.D){ S.rutinas = rutinasNuevas(); S.ciclo = 'A'; }
 if(!ORDER.includes(S.ciclo)) S.ciclo = 'A';
 let hoyHechos = new Set();
 
@@ -380,7 +375,7 @@ function metaEjercicio(e){
 function renderHoy(){
   const r = S.rutinas[S.ciclo];
   document.getElementById('hoyTitulo').textContent = r.nombre;
-  document.getElementById('hoyDesc').textContent = 'Rutina en rotación: el ciclo avanza A → B → C y vuelve a empezar. El 4º día de la semana es el que toque del ciclo.';
+  document.getElementById('hoyDesc').textContent = 'Torso / pierna 4 días: A torso, B pierna, C torso, D pierna. Semana 1 deja 3 repeticiones en reserva.';
   document.getElementById('hoySiguiente').textContent = S.rutinas[NEXT[S.ciclo]].nombre;
   document.querySelectorAll('#cyclePick .cycle-btn').forEach(b=>b.classList.toggle('on', b.dataset.day===S.ciclo));
   const lista = document.getElementById('hoyLista');
@@ -621,7 +616,7 @@ function openSheet(kind, arg){
   }
   if(kind==='ajustes'){
     c.innerHTML = '<h3>Ajustes</h3>'
-      + '<p class="muted">Tus rutinas ya son las reales, de tus notas. Los registros, pesos, medidas y cardio que ves son datos de ejemplo para probar la app: bórralos cuando empieces a registrar lo tuyo.</p>'
+      + '<p class="muted">Tu rutina nueva es torso/pierna de 4 días. Los registros, pesos, medidas y cardio que ves son datos de ejemplo para probar la app: bórralos cuando empieces a registrar lo tuyo.</p>'
       + '<p class="muted">Ciclo actual: <b style="color:var(--text);">Día '+S.ciclo+'</b> · Sesiones completadas: <b style="color:var(--text);">'+S.sesiones.length+'</b></p>'
       + '<button class="btn" onclick="restablecerEjemplos()">Restablecer datos de ejemplo</button>'
       + '<button class="btn danger" onclick="borrarTodo()">Borrar TODOS los datos</button>'
@@ -637,7 +632,7 @@ function restablecerEjemplos(){
 }
 function borrarTodo(){
   if(!confirm('¿Borrar TODOS los datos (rutinas, registros, pesos, cardio)?')) return;
-  S = {ciclo:'A', rutinas:{A:{nombre:'Día A · Pecho / Espalda', ejemplo:false, ejercicios:[]}, B:{nombre:'Día B · Hombro / Bíceps / Tríceps', ejemplo:false, ejercicios:[]}, C:{nombre:'Día C · Piernas', ejemplo:false, ejercicios:[]}}, registros:[], pesos:[], medidas:[], cardio:[], sesiones:[]};
+  S = {ciclo:'A', rutinas:rutinasNuevas(), registros:[], pesos:[], medidas:[], cardio:[], sesiones:[]};
   hoyHechos = new Set(); save(); closeSheet();
   renderHoy(); renderRutinas(); toast('Datos borrados. Agrega tus ejercicios en Rutinas.');
 }
