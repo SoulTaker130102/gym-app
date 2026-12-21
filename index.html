@@ -280,7 +280,7 @@ canvas{width:100%; height:180px; background:var(--card2); border-radius:14px;}
 /* ================= DATOS =================
    Rutinas reales de Victor, de sus notas (mayo-junio 2025).
    Registros, pesos, medidas y cardio son datos de ejemplo. */
-const KEY = 'gymAppV3'; // v3: rutina torso/pierna 4 días; migra registros de v2
+const KEY = 'gymAppV4'; // v4: ejercicios agrupados por músculo; migra registros
 const ORDER = ['A','B','C','D'];
 const NEXT = {A:'B', B:'C', C:'D', D:'A'};
 
@@ -288,8 +288,8 @@ function rutinasNuevas(){
   const e=(nombre,series,reps,grupo)=>({nombre,series,reps,peso:0,grupo});
   return {
     A:{ nombre:'Día A · Torso 1', ejemplo:false, ejercicios:[
-      e('Press inclinado con mancuerna',3,'6–10','Pecho'), e('Jalón al pecho',3,'8–12','Espalda'),
-      e('Press plano en máquina o mancuerna',2,'8–12','Pecho'), e('Remo sentado',3,'8–12','Espalda'),
+      e('Press inclinado con mancuerna',3,'6–10','Pecho'), e('Press plano en máquina o mancuerna',2,'8–12','Pecho'),
+      e('Jalón al pecho',3,'8–12','Espalda'), e('Remo sentado',3,'8–12','Espalda'),
       e('Elevaciones laterales',2,'12–20','Hombro'), e('Curl con barra Z',2,'8–12','Bíceps'),
       e('Extensión de tríceps con cuerda',2,'10–15','Tríceps') ]},
     B:{ nombre:'Día B · Pierna 1 · Cuádriceps', ejemplo:false, ejercicios:[
@@ -297,9 +297,9 @@ function rutinasNuevas(){
       e('Extensiones de cuádriceps',2,'12–15','Pierna'), e('Femoral acostado',2,'10–15','Pierna'),
       e('Gemelo de pie',3,'10–15','Gemelo'), e('Plancha o crunch en polea',2,'12–20','Abdomen') ]},
     C:{ nombre:'Día C · Torso 2', ejemplo:false, ejercicios:[
-      e('Press militar en máquina o mancuerna',3,'6–10','Hombro'), e('Remo biangular o pecho apoyado',3,'8–12','Espalda'),
-      e('Peck deck',2,'12–15','Pecho'), e('Jalón cerrado',2,'8–12','Espalda'),
-      e('Laterales en polea',2,'12–20','Hombro'), e('Curl martillo',2,'10–12','Bíceps'),
+      e('Press militar en máquina o mancuerna',3,'6–10','Hombro'), e('Laterales en polea',2,'12–20','Hombro'),
+      e('Remo biangular o pecho apoyado',3,'8–12','Espalda'), e('Jalón cerrado',2,'8–12','Espalda'),
+      e('Peck deck',2,'12–15','Pecho'), e('Curl martillo',2,'10–12','Bíceps'),
       e('Fondos en máquina o copa',2,'8–12','Tríceps') ]},
     D:{ nombre:'Día D · Pierna 2 · Glúteo/Femoral', ejemplo:false, ejercicios:[
       e('Peso muerto rumano',3,'6–10','Pierna'), e('Hip thrust o prensa pies altos',2,'8–12','Glúteo'),
@@ -335,7 +335,7 @@ function ejemploDatos(){
 let S;
 try{
   S = JSON.parse(localStorage.getItem(KEY));
-  if(!S){ const old = JSON.parse(localStorage.getItem('gymAppV2')); S = old || ejemploDatos(); S.rutinas = rutinasNuevas(); S.ciclo = 'A'; }
+  if(!S){ const old = JSON.parse(localStorage.getItem('gymAppV3')) || JSON.parse(localStorage.getItem('gymAppV2')); S = old || ejemploDatos(); S.rutinas = rutinasNuevas(); S.ciclo = 'A'; }
 }catch(e){ S = ejemploDatos(); }
 if(!S.rutinas || !S.rutinas.A || !S.rutinas.B || !S.rutinas.C || !S.rutinas.D){ S.rutinas = rutinasNuevas(); S.ciclo = 'A'; }
 if(!ORDER.includes(S.ciclo)) S.ciclo = 'A';
